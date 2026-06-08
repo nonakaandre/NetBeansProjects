@@ -18,12 +18,27 @@ public class Cliente {
     private String endereco;
     private String telefone;
 
-    public Cliente(String nome, LocalDate Nascimento, String endereco, String telefone) {
+    public Cliente(
+        int id,
+        String nome,
+        LocalDate nascimento,
+        String endereco,
+        String telefone
+    ) {
         this.id = id;
         this.nome = nome;
-        this.nascimento = Nascimento;
+        this.nascimento = nascimento;
         this.endereco = endereco;
         this.telefone = telefone;
+    }
+
+    public Cliente(
+            String nome,
+            LocalDate nascimento,
+            String endereco,
+            String telefone
+    ) {
+        this(-1, nome, nascimento, endereco, telefone);
     }
 
     public int getId() {
@@ -66,7 +81,10 @@ public class Cliente {
         this.telefone = telefone;
     }
     
-    
+    @Override
+        public String toString() {
+            return nome;
+        }
     
    
     

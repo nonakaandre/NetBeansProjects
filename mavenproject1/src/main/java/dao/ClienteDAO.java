@@ -100,7 +100,8 @@ public class ClienteDAO implements Persistir<Cliente>{
 			ResultSet rs = ps.executeQuery();
 			while(rs.next()) {
 				Cliente cli;
-                            cli = new Cliente(rs.getString(2), rs.getDate(3).toLocalDate(), rs.getString(4), rs.getString(5));
+                            cli = new Cliente(rs.getInt(1), rs.getString(2), rs.getDate(3).toLocalDate(), rs.getString(4), rs.getString(5)
+                                );
 				llc.add(cli);
 			}
 		} catch (SQLException e) {
@@ -118,7 +119,8 @@ public class ClienteDAO implements Persistir<Cliente>{
 			ps.setInt(1, id);
 			ResultSet rs = ps.executeQuery();
 			if (rs.next()) {
-				cli = new Cliente(rs.getString(2), rs.getDate(3).toLocalDate(), rs.getString(4), rs.getString(5));
+				cli = new Cliente(rs.getInt(1), rs.getString(2),rs.getDate(3).toLocalDate(),rs.getString(4), rs.getString(5)
+                                         );
 			}
 		} catch (SQLException e) {
 			e.printStackTrace();

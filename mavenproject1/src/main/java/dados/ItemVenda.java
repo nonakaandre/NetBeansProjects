@@ -7,14 +7,27 @@ public class ItemVenda {
     private int quantidade;
     private double precoUnitario;
 
-    public ItemVenda(int id, int idVenda, Produto produto, int quantidade, double precoUnitario) {
-        this.id = -1;
-        this.idVenda = -1;
+    public ItemVenda(
+        int id,
+        int idVenda,
+        Produto produto,
+        int quantidade,
+        double precoUnitario
+    ) {
+        this.id = id;
+        this.idVenda = idVenda;
         this.produto = produto;
         this.quantidade = quantidade;
-        // congela o preço atual no momento da venda
-        this.precoUnitario = produto.getPreco();
+        this.precoUnitario = precoUnitario;
     }
+    
+    public ItemVenda(Produto produto, int quantidade) {
+    this.id = -1;
+    this.idVenda = -1;
+    this.produto = produto;
+    this.quantidade = quantidade;
+    this.precoUnitario = produto.getPreco();
+    }   
     
     public double getSubtotal() {
         return precoUnitario * quantidade;

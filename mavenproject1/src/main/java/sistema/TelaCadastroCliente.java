@@ -3,61 +3,24 @@ package sistema;
 
 import dados.Cliente;
 import dao.ClienteDAO;
-import java.awt.EventQueue;
-import java.awt.event.ActionEvent;
-import java.awt.event.ActionListener;
-import java.text.ParseException;
 import java.time.LocalDate;
 import java.time.format.DateTimeFormatter;
-import javax.swing.JButton;
-import javax.swing.JFormattedTextField;
-import javax.swing.JInternalFrame;
+import java.time.format.DateTimeParseException;
 import javax.swing.JOptionPane;
-import javax.swing.JTextField;
+import javax.swing.table.DefaultTableModel;
 
-/*import javax.swing.text.MaskFormatter;*/
 
-/**
- *
- * @author andre-nonaka
- */
-public class TelaCadastroCliente extends JInternalFrame {
+public class TelaCadastroCliente extends javax.swing.JInternalFrame {
+    private ClienteDAO dao = new ClienteDAO();
+    private Cliente clienteSelecionado = null;
+    private DefaultTableModel modeloTabela;
+    private static final DateTimeFormatter FMT = DateTimeFormatter.ofPattern("dd/MM/yyyy");
 
-    private static final long serialVersionUID = 1L;
-    private JTextField nomeCli;
-    private JFormattedTextField nascCli;
-    private JTextField endeCli;
-    private JTextField telCli;
-    private Cliente cliEditar = null;
-
-    
-    public static void main(String[] args) {
-        EventQueue.invokeLater(new Runnable() {
-            public void run() {
-                try {
-                    TelaCadastroCliente frame = new TelaCadastroCliente();
-                    frame.setVisible(true);
-                } catch (Exception e) {
-                    e.printStackTrace();
-                }
-            }
-        });
-    }
-    
-    public void sair() {
-        this.dispose();
-    }
-    
-    public TelaCadastroCliente(){
+    public TelaCadastroCliente() {
         initComponents();
+        modeloTabela = (DefaultTableModel) tabela.getModel();
+        carregarTabela();
     }
-    
-        public TelaCadastroCliente(JTextField nomeCli, JFormattedTextField nascCli, JTextField endeCli, JTextField telCli) {
-            this.nomeCli = nomeCli;
-            this.nascCli = nascCli;
-            this.endeCli = endeCli;
-            this.telCli = telCli;
-        }
 
     
     @SuppressWarnings("unchecked")
@@ -65,42 +28,74 @@ public class TelaCadastroCliente extends JInternalFrame {
     private void initComponents() {
 
         jLabel1 = new javax.swing.JLabel();
-        jLabel2 = new javax.swing.JLabel();
         txtNome = new javax.swing.JTextField();
+        jLabel2 = new javax.swing.JLabel();
+        txtNasc = new javax.swing.JTextField();
         jLabel3 = new javax.swing.JLabel();
+        txtEnd = new javax.swing.JTextField();
         jLabel4 = new javax.swing.JLabel();
-        txtEnde = new javax.swing.JTextField();
-        jLabel5 = new javax.swing.JLabel();
         txtTel = new javax.swing.JTextField();
+        jScrollPane1 = new javax.swing.JScrollPane();
+        tabela = new javax.swing.JTable();
+        btnNovo = new javax.swing.JButton();
         btnSalvar = new javax.swing.JButton();
-        btnEditar = new javax.swing.JButton();
         btnExcluir = new javax.swing.JButton();
-        tfNasc = new javax.swing.JFormattedTextField();
 
-        setClosable(true);
+        jLabel1.setText("Nome");
 
-        jLabel1.setFont(new java.awt.Font("Liberation Sans", 0, 18)); // NOI18N
-        jLabel1.setForeground(new java.awt.Color(0, 102, 255));
-        jLabel1.setHorizontalAlignment(javax.swing.SwingConstants.LEFT);
-        jLabel1.setText("Cadastro de clientes");
+        txtNome.setBorder(new javax.swing.border.SoftBevelBorder(javax.swing.border.BevelBorder.RAISED, null, java.awt.Color.lightGray, null, java.awt.Color.gray));
 
-        jLabel2.setText("Nome:");
+        jLabel2.setText("Nascimento (dd/mm/yyyy)");
 
-        jLabel3.setText("Nascimento:");
+        txtNasc.addActionListener(this::txtNascActionPerformed);
 
-        jLabel4.setText("Endereço:");
+        jLabel3.setText("Endereço");
 
-        jLabel5.setText("Telefone:");
+        txtEnd.addActionListener(this::txtEndActionPerformed);
+
+        jLabel4.setText("Telefone");
+
+        tabela.setModel(new javax.swing.table.DefaultTableModel(
+            new Object [][] {
+                {null, null, null, null, null},
+                {null, null, null, null, null},
+                {null, null, null, null, null},
+                {null, null, null, null, null}
+            },
+            new String [] {
+                "ID", "Nome", "Nascimento", "Endereço", "Telefone"
+            }
+        ) {
+            Class[] types = new Class [] {
+                java.lang.Integer.class, java.lang.String.class, java.lang.Integer.class, java.lang.String.class, java.lang.String.class
+            };
+            boolean[] canEdit = new boolean [] {
+                false, false, false, false, true
+            };
+
+            public Class getColumnClass(int columnIndex) {
+                return types [columnIndex];
+            }
+
+            public boolean isCellEditable(int rowIndex, int columnIndex) {
+                return canEdit [columnIndex];
+            }
+        });
+        tabela.addMouseListener(new java.awt.event.MouseAdapter() {
+            public void mouseClicked(java.awt.event.MouseEvent evt) {
+                tabelaMouseClicked(evt);
+            }
+        });
+        jScrollPane1.setViewportView(tabela);
+
+        btnNovo.setText("+ Novo");
+        btnNovo.addActionListener(this::btnNovoActionPerformed);
 
         btnSalvar.setText("Salvar");
         btnSalvar.addActionListener(this::btnSalvarActionPerformed);
 
-        btnEditar.setText("Editar");
-
         btnExcluir.setText("Excluir");
-
-        tfNasc.setFormatterFactory(new javax.swing.text.DefaultFormatterFactory(new javax.swing.text.DateFormatter(java.text.DateFormat.getDateInstance(java.text.DateFormat.SHORT))));
-        tfNasc.addActionListener(this::tfNascActionPerformed);
+        btnExcluir.addActionListener(this::btnExcluirActionPerformed);
 
         javax.swing.GroupLayout layout = new javax.swing.GroupLayout(getContentPane());
         getContentPane().setLayout(layout);
@@ -109,125 +104,195 @@ public class TelaCadastroCliente extends JInternalFrame {
             .addGroup(layout.createSequentialGroup()
                 .addContainerGap()
                 .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-                    .addComponent(jLabel1, javax.swing.GroupLayout.DEFAULT_SIZE, 489, Short.MAX_VALUE)
                     .addGroup(layout.createSequentialGroup()
-                        .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-                            .addComponent(jLabel3)
-                            .addComponent(jLabel4)
-                            .addComponent(jLabel5)
-                            .addComponent(jLabel2))
-                        .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
-                        .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-                            .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING, false)
-                                .addComponent(txtEnde)
-                                .addComponent(txtTel, javax.swing.GroupLayout.DEFAULT_SIZE, 381, Short.MAX_VALUE))
-                            .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.TRAILING, false)
-                                .addComponent(tfNasc, javax.swing.GroupLayout.Alignment.LEADING, javax.swing.GroupLayout.DEFAULT_SIZE, 378, Short.MAX_VALUE)
-                                .addComponent(txtNome, javax.swing.GroupLayout.Alignment.LEADING)))
-                        .addGap(0, 0, Short.MAX_VALUE))
+                        .addComponent(jLabel3)
+                        .addContainerGap(javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE))
                     .addGroup(javax.swing.GroupLayout.Alignment.TRAILING, layout.createSequentialGroup()
-                        .addGap(0, 0, Short.MAX_VALUE)
-                        .addComponent(btnSalvar, javax.swing.GroupLayout.PREFERRED_SIZE, 105, javax.swing.GroupLayout.PREFERRED_SIZE)
+                        .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.TRAILING)
+                            .addComponent(jScrollPane1, javax.swing.GroupLayout.Alignment.LEADING)
+                            .addGroup(layout.createSequentialGroup()
+                                .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+                                    .addGroup(layout.createSequentialGroup()
+                                        .addComponent(jLabel1)
+                                        .addGap(275, 342, Short.MAX_VALUE))
+                                    .addGroup(javax.swing.GroupLayout.Alignment.TRAILING, layout.createSequentialGroup()
+                                        .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.TRAILING)
+                                            .addComponent(txtEnd, javax.swing.GroupLayout.Alignment.LEADING)
+                                            .addComponent(txtNome))
+                                        .addGap(18, 18, 18)))
+                                .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.TRAILING, false)
+                                    .addComponent(txtTel, javax.swing.GroupLayout.DEFAULT_SIZE, 192, Short.MAX_VALUE)
+                                    .addComponent(txtNasc, javax.swing.GroupLayout.Alignment.LEADING)
+                                    .addComponent(jLabel2, javax.swing.GroupLayout.Alignment.LEADING)
+                                    .addComponent(jLabel4, javax.swing.GroupLayout.Alignment.LEADING))))
+                        .addGap(20, 20, 20))
+                    .addGroup(layout.createSequentialGroup()
+                        .addComponent(btnNovo)
                         .addGap(18, 18, 18)
-                        .addComponent(btnEditar, javax.swing.GroupLayout.PREFERRED_SIZE, 105, javax.swing.GroupLayout.PREFERRED_SIZE)
+                        .addComponent(btnSalvar)
                         .addGap(18, 18, 18)
-                        .addComponent(btnExcluir, javax.swing.GroupLayout.PREFERRED_SIZE, 103, javax.swing.GroupLayout.PREFERRED_SIZE)
-                        .addGap(65, 65, 65))))
+                        .addComponent(btnExcluir)
+                        .addGap(0, 0, Short.MAX_VALUE))))
         );
         layout.setVerticalGroup(
             layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
             .addGroup(layout.createSequentialGroup()
-                .addContainerGap()
-                .addComponent(jLabel1)
-                .addGap(18, 18, 18)
-                .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.TRAILING)
-                    .addComponent(jLabel2)
-                    .addComponent(txtNome, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE))
+                .addGap(17, 17, 17)
+                .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE)
+                    .addComponent(jLabel1)
+                    .addComponent(jLabel2))
+                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
+                .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE)
+                    .addComponent(txtNome, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
+                    .addComponent(txtNasc, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE))
                 .addGap(18, 18, 18)
                 .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE)
                     .addComponent(jLabel3)
-                    .addComponent(tfNasc, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE))
-                .addGap(18, 18, 18)
-                .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-                    .addComponent(jLabel4)
-                    .addComponent(txtEnde, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE))
-                .addGap(25, 25, 25)
+                    .addComponent(jLabel4))
+                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
                 .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE)
-                    .addComponent(jLabel5)
+                    .addComponent(txtEnd, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
                     .addComponent(txtTel, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE))
-                .addGap(33, 33, 33)
+                .addGap(18, 18, 18)
+                .addComponent(jScrollPane1, javax.swing.GroupLayout.PREFERRED_SIZE, 195, javax.swing.GroupLayout.PREFERRED_SIZE)
+                .addGap(18, 18, 18)
                 .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE)
-                    .addComponent(btnSalvar, javax.swing.GroupLayout.PREFERRED_SIZE, 50, javax.swing.GroupLayout.PREFERRED_SIZE)
-                    .addComponent(btnEditar, javax.swing.GroupLayout.PREFERRED_SIZE, 50, javax.swing.GroupLayout.PREFERRED_SIZE)
-                    .addComponent(btnExcluir, javax.swing.GroupLayout.PREFERRED_SIZE, 54, javax.swing.GroupLayout.PREFERRED_SIZE))
-                .addContainerGap(45, Short.MAX_VALUE))
+                    .addComponent(btnNovo)
+                    .addComponent(btnSalvar)
+                    .addComponent(btnExcluir))
+                .addContainerGap(126, Short.MAX_VALUE))
         );
 
         pack();
     }// </editor-fold>//GEN-END:initComponents
 
+    private void txtNascActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_txtNascActionPerformed
+        // TODO add your handling code here:
+    }//GEN-LAST:event_txtNascActionPerformed
+
+    private void txtEndActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_txtEndActionPerformed
+        // TODO add your handling code here:
+    }//GEN-LAST:event_txtEndActionPerformed
+
+    private void btnNovoActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnNovoActionPerformed
+       limparFormulario();
+    }//GEN-LAST:event_btnNovoActionPerformed
+
     private void btnSalvarActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnSalvarActionPerformed
-    JButton btnSalvar = new JButton("Salvar"); 
-    btnSalvar.addActionListener(new ActionListener() {
-        @Override
-        public void actionPerformed(ActionEvent arg0) {
-            
-     
-    String nome = txtNome.getText();
-    String endereco = txtEnde.getText();
-    String telefone = txtTel.getText();
-
-    DateTimeFormatter formatter =
-            DateTimeFormatter.ofPattern("dd/MM/yyyy");   
-
-    LocalDate nascimento =
-            LocalDate.parse(nascCli.getText(), formatter);
-    
-    
-    Cliente clien;
-    if (cliEditar == null) {
-        clien = new Cliente(nome, nascimento, endereco, telefone);
-    } else {
-        clien = cliEditar;
-        clien.setNome(nome);
-        clien.setNascimento(nascimento);
-        clien.setEndereco(endereco);
-        clien.setTelefone(telefone);
-    }
-    ClienteDAO cd = new ClienteDAO();
-    if (cd.salvar(clien)) {
-        JOptionPane.showMessageDialog(null, "Salvo com sucesso!");
-        
-    } else {
-        JOptionPane.showMessageDialog(null, "Não Salvou!!");
-    }
-         }
-    });
+        salvar();
     }//GEN-LAST:event_btnSalvarActionPerformed
 
-    private void tfNascActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_tfNascActionPerformed
-        /*MaskFormatter mascaraData = null;
-try {
-    mascaraData = new MaskFormatter("##/##/####");
-    mascaraData.setPlaceholderCharacter('_'); // Define o caractere vazio
-} catch (ParseException e) {
-    e.printStackTrace();
-}*/
-    }//GEN-LAST:event_tfNascActionPerformed
+    private void btnExcluirActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnExcluirActionPerformed
+        excluir();
+    }//GEN-LAST:event_btnExcluirActionPerformed
+
+    private void tabelaMouseClicked(java.awt.event.MouseEvent evt) {//GEN-FIRST:event_tabelaMouseClicked
+       preencherFormulario();
+    }//GEN-LAST:event_tabelaMouseClicked
 
 
     // Variables declaration - do not modify//GEN-BEGIN:variables
-    private javax.swing.JButton btnEditar;
     private javax.swing.JButton btnExcluir;
+    private javax.swing.JButton btnNovo;
     private javax.swing.JButton btnSalvar;
     private javax.swing.JLabel jLabel1;
     private javax.swing.JLabel jLabel2;
     private javax.swing.JLabel jLabel3;
     private javax.swing.JLabel jLabel4;
-    private javax.swing.JLabel jLabel5;
-    private javax.swing.JFormattedTextField tfNasc;
-    private javax.swing.JTextField txtEnde;
+    private javax.swing.JScrollPane jScrollPane1;
+    private javax.swing.JTable tabela;
+    private javax.swing.JTextField txtEnd;
+    private javax.swing.JTextField txtNasc;
     private javax.swing.JTextField txtNome;
     private javax.swing.JTextField txtTel;
     // End of variables declaration//GEN-END:variables
+
+    private void salvar() {
+        try {
+            String nome     = txtNome.getText().trim();
+            String endereco = txtEnd.getText().trim();
+            String telefone = txtTel.getText().trim();
+            LocalDate nasc  = LocalDate.parse(txtNasc.getText().trim(), FMT);
+
+            if (nome.isEmpty()) {
+                JOptionPane.showMessageDialog(this, "O nome do cliente é obrigatório.");
+                return;
+            }
+
+            if (clienteSelecionado == null) {
+                Cliente c = new Cliente(-1,nome, nasc, endereco, telefone);
+                dao.salvar(c);
+            } else {
+                clienteSelecionado.setNome(nome);
+                clienteSelecionado.setNascimento(nasc);
+                clienteSelecionado.setEndereco(endereco);
+                clienteSelecionado.setTelefone(telefone);
+                
+                dao.salvar(clienteSelecionado);
+            }
+
+            JOptionPane.showMessageDialog(this, "Cliente salvo com sucesso!");
+            limparFormulario();
+            carregarTabela();
+
+        } catch (DateTimeParseException ex) {
+            JOptionPane.showMessageDialog(this, "Data inválida. Use o formato dd/MM/yyyy.");
+        }
+    }
+
+    private void excluir() {
+        if (clienteSelecionado == null) {
+            JOptionPane.showMessageDialog(this, "Selecione um cliente na tabela.");
+            return;
+        }
+        int confirm = JOptionPane.showConfirmDialog(this,
+            "Deseja excluir o cliente \"" + clienteSelecionado.getNome() + "\"?\n" +
+            "Clientes com vendas registradas não podem ser excluídos.",
+            "Confirmar exclusão", JOptionPane.YES_NO_OPTION);
+        if (confirm == JOptionPane.YES_OPTION) {
+            boolean ok = dao.excluir(clienteSelecionado.getId());
+            if (!ok) {
+                JOptionPane.showMessageDialog(this,
+                    "Não foi possível excluir. Este cliente possui vendas registradas.");
+            }
+            limparFormulario();
+            carregarTabela();
+        }
+    }
+
+    private void carregarTabela() {
+        modeloTabela.setRowCount(0);
+        for (Cliente c : ClienteDAO.buscarTodos()) {
+            modeloTabela.addRow(new Object[]{
+                c.getId(),
+                c.getNome(),
+                c.getNascimento().format(FMT),
+                c.getEndereco(),
+                c.getTelefone()
+            });
+        }
+    }
+
+    private void preencherFormulario() {
+        int linha = tabela.getSelectedRow();
+        if (linha < 0) return;
+        int id = (int) modeloTabela.getValueAt(linha, 0);
+        clienteSelecionado = ClienteDAO.buscarPorID(id);
+        if (clienteSelecionado == null) return;
+
+        txtNome.setText(clienteSelecionado.getNome());
+        txtEnd.setText(clienteSelecionado.getEndereco());
+        txtTel.setText(clienteSelecionado.getTelefone());
+        txtNasc.setText(clienteSelecionado.getNascimento().format(FMT));
+    }
+
+    private void limparFormulario() {
+        clienteSelecionado = null;
+        txtNome.setText("");
+        txtEnd.setText("");
+        txtTel.setText("");
+        txtNasc.setText("");
+        tabela.clearSelection();
+    }
 }
+

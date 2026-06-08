@@ -163,5 +163,45 @@ public class ProdutoDAO implements Persistir<Produto>{
         }
         return p;
     }
+    
+    public static LinkedList<Produto> buscarPorNome(String termo) {
+    LinkedList<Produto> llp = new LinkedList<>();
+    Connection cn = GestorDeConexao.getConection();
+    try {
+        PreparedStatement ps = cn.prepareStatement(
+            "SELECT id, nome, categoria, preco, qtdEstoque, ativo " +
+            "FROM produto WHERE ativo = true AND nome LIKE ? ORDER BY nome;"
+        );
+        ps.setString(1, "%" + termo + "%");
+        ResultSet rs = ps.executeQuery();
+        while (rs.next()) {
+            llp.add(new Produto(
+                rs.getInt("id"),
+                rs.getString("nome"),
+                rs.getString("categoria"),
+                rs.getDouble("preco"),
+                rs.getInt("qtdEstoque"),
+                rs.getBoolean("ativo")
+            ));
+        }
+    } catch (SQLException e) {
+        e.printStackTrace();
+    }
+    return llp;
+    }
+        public boolean inativar(int id) {
+        Connection cn = GestorDeConexao.getConection();
+        try {
+            PreparedStatement ps = cn.prepareStatement(
+                "UPDATE produto SET ativo = false WHERE id = ?;"
+            );
+            ps.setInt(1, id);
+            ps.execute();
+        } catch (SQLException e) {
+            e.printStackTrace();
+            return false;
+        }
+        return true;
+    }
 
 }
