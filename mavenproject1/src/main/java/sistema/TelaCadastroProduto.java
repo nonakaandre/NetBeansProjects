@@ -52,6 +52,8 @@ public class TelaCadastroProduto extends javax.swing.JInternalFrame {
         btnExcluir = new javax.swing.JButton();
         btnInativar = new javax.swing.JButton();
 
+        setClosable(true);
+
         txtNome.addActionListener(this::txtNomeActionPerformed);
 
         txtPreco.addActionListener(this::txtPrecoActionPerformed);

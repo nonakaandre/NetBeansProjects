@@ -67,6 +67,8 @@ for (Produto p : ProdutoDAO.buscarTodos()) cmbProduto.addItem(p);
         btnConfirmar = new javax.swing.JButton();
         lblTotal = new javax.swing.JLabel();
 
+        setClosable(true);
+
         cmbCliente.addActionListener(this::cmbClienteActionPerformed);
 
         cmbProduto.addActionListener(this::cmbProdutoActionPerformed);
